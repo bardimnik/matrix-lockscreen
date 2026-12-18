@@ -1,43 +1,52 @@
-<h1 align="center">Matrix Screensaver</h1>
+# matrix-plasma-lockscreen
 
-<p align="center">
-	<a href="https://github.com/henrypp/matrix/releases"><img src="https://img.shields.io/github/v/release/henrypp/matrix?style=flat-square&include_prereleases&label=version" /></a>
-	<a href="https://github.com/henrypp/matrix/releases"><img src="https://img.shields.io/github/downloads/henrypp/matrix/total.svg?style=flat-square" /></a>
-	<a href="https://github.com/henrypp/matrix/issues"><img src="https://img.shields.io/github/issues-raw/henrypp/matrix.svg?style=flat-square&label=issues" /></a>
-	<a href="https://github.com/henrypp/matrix/graphs/contributors"><img src="https://img.shields.io/github/contributors/henrypp/matrix?style=flat-square" /></a>
-	<a href="https://github.com/henrypp/matrix/blob/master/LICENSE"><img src="https://img.shields.io/github/license/henrypp/matrix?style=flat-square" /></a>
-</p>
+Заставка «матричный дождь» для KDE Plasma 6 (Wayland/X11) в виде QML-оверрайда экрана блокировки.
 
--------
+## Что это
 
-<p align="center">
-	<img src="/images/matrix.png?im" />
-</p>
+Нативный аналог [henrypp/matrix](https://github.com/henrypp/matrix) (Matrix Screensaver) для Plasma:
+при блокировке экрана KWin показывает «дождь» из катаканы вместо стандартного локскрина.
+Алгоритм дождя (падение колонок, blip, уровни интенсивности) перенесён из оригинального `src/main.c`.
 
-### Description:
-The Matrix ScreenSaver is a small, fast and elegant Windows version of the green "Matrix" cypher-code seen in the films.
+## Авторство
 
-Originally written by J Brown 2003.
+- Алгоритм: J Brown, 2003 (catch22.net) — оригинальная Matrix Screensaver.
+- Реализация: Henry++, 2011-2026 — [henrypp/matrix](https://github.com/henrypp/matrix), спрайт глифов `glyph.bmp`.
+- QML-порт для Plasma: Dmitry (bardimnik), 2026.
 
-### System requirements:
-- Windows 7, 8, 8.1, 10, 11 (64-bit/ARM64)
-- An SSE2-capable CPU
-- <s>KB2533623</s> [KB3063858](https://www.microsoft.com/en-us/download/details.aspx?id=47442) update for Windows 7 was required
+## Лицензия
 
-### Donate:
-- [Bitcoin](https://www.blockchain.com/btc/address/1LrRTXPsvHcQWCNZotA9RcwjsGcRghG96c) (BTC)
-- [Ethereum](https://www.blockchain.com/explorer/addresses/eth/0xe2C84A62eb2a4EF154b19bec0c1c106734B95960) (ETH)
-- [Yandex Money](https://yoomoney.ru/to/4100115776040583) (RUB)
-- [Paypal](https://paypal.me/henrypp) (USD)
+GPL-2.0-or-later (наследуется от апстрима). См. [LICENSE](LICENSE).
 
-### GPG Signature:
-Binaries have GPG signature simplewall.exe.sig in application folder.
+## Установка (оверрайд локскрина)
 
-- Public key: [pubkey.asc](https://raw.githubusercontent.com/henrypp/builder/master/pubkey.asc) ([pgpkeys.eu](https://pgpkeys.eu/pks/lookup?op=index&fingerprint=on&search=0x5635B5FD))
-- Key ID: 0x5635B5FD
-- Fingerprint: D985 2361 1524 AB29 BE73 30AC 2881 20A7 5635 B5FD
----
-- Website: [github.com/henrypp](https://github.com/henrypp)
-- Support: sforce5@mail.ru
----
-(c) 2011-2026 Henry++
+```bash
+./scripts/install.sh     # копирует оверрайд в ~/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/
+./scripts/uninstall.sh   # убирает оверрайд
+```
+
+После установки: заблокируйте экран (Meta+L) — должен появиться дождь.
+
+## Настройки
+
+Окно настроек: `matrix-plasma-settings` (ставится обёрткой в `~/.local/bin`).
+Оно читает и перезаписывает конфиг — QML-синглтон `MatrixConfig.qml` внутри
+оверрайда локскрина. Новые значения вступают в силу при следующей блокировке
+экрана (гритер сам ставит `QML_DISABLE_DISK_CACHE=1`, кэш QML не мешает).
+
+| Ключ | Диапазон | По умолчанию | Смысл |
+|---|---|---|---|
+| `amount` | 1-26 | 26 | число глифов в палитре |
+| `density` | 5-50 | 30 | плотность дождя (обратная) |
+| `speed` | 1-10 | 6 | скорость падения |
+| `hue` | 1-255 | 85 | тон «дождя» |
+| `random` | bool | false | случайные цвета |
+| `smooth` | bool | true | плавная смена тона |
+| `escOnly` | bool | false | не действует на локскрине (см. ниже) |
+
+## Известные ограничения
+
+- Оверрайд привязан к внутреннему устройству Plasma 6.8: после обновления Plasma может потребоваться переустановка (`install.sh`).
+- `escOnly` на локскрине не применим: экран закрывает ввод пароля, а не клавиша; поле оставлено для паритета с апстримом.
+- Часы и обои локскрина скрыты патчем `install.sh` (как в оригинальном скринсейвере); после обновления системного пакета переустановите оверрайд.
+- В планах на будущее: AUR-пакет, авто-переприменение оверрайда.
