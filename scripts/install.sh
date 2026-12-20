@@ -29,7 +29,6 @@ cp -r "$SYS" "$OVR"
 # 2. Накладываем наши файлы.
 cp "$SRC/contents/lockscreen/MatrixRain.qml" "$DST/"
 cp "$SRC/contents/lockscreen/MatrixConfig.qml" "$DST/"
-cp "$SRC/settings/MatrixSettings.qml" "$DST/"
 
 # 2a. Объявляем наш синглтон в qmldir каталога — без этого same-directory
 #     резолв отдаёт имя типа, а не экземпляр синглтона (ср. PasswordSync).
@@ -46,11 +45,6 @@ sed -i 's/^\([[:space:]]*\)WallpaperFader {$/\1WallpaperFader { visible: false/'
 sed -i 's/^\([[:space:]]*\)visible: y > 0 && config.alwaysShowClock$/\1visible: false/' "$DST/LockScreenUi.qml"
 sed -i 's/^\([[:space:]]*\)visible: !lockScreenUi.softwareRendering && config.alwaysShowClock$/\1visible: false/' "$DST/LockScreenUi.qml"
 
-# 4. Обёртка окна настроек в ~/.local/bin.
-mkdir -p "$HOME/.local/bin"
-cp "$SRC/scripts/matrix-plasma-settings" "$HOME/.local/bin/matrix-plasma-settings"
-chmod +x "$HOME/.local/bin/matrix-plasma-settings"
-
 echo "Установлено: $OVR"
-echo "Окно настроек: matrix-plasma-settings"
+echo "Настройки: приложение matrix-plasma-settings (меню приложений)."
 echo "Проверка: заблокируйте экран (Meta+L)."

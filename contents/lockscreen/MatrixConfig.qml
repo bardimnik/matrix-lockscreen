@@ -4,10 +4,9 @@ import QtQuick
 /*
     MatrixConfig — хранилище настроек «матричного дождя».
 
-    Это QML-синглтон с literal-значениями. Окно настроек (MatrixSettings.qml)
-    при сохранении ПЕРЕЗАПИСЫВАЕТ этот файл через XMLHttpRequest PUT
-    (требует QML_XHR_ALLOW_FILE_WRITE=1 в окружении процесса настроек —
-    его выставляет обёртка scripts/matrix-plasma-settings).
+    Это QML-синглтон с literal-значениями. Приложение
+    matrix-plasma-settings при сохранении ПЕРЕЗАПИСЫВАЕТ этот файл
+    (QFile, без XHR) в каталоге установленного оверрайда.
 
     Гритер (kscreenlocker_greet) запускает QML-движок с QML_DISABLE_DISK_CACHE=1,
     поэтому новые значения подхватываются при следующей блокировке экрана

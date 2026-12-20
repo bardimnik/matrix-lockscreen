@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-#
-# Обёртка окна настроек matrix-plasma-lockscreen.
-# Выставляет QML_XHR_ALLOW_FILE_{READ,WRITE}=1 — без них QML-движок
-# запрещает XMLHttpRequest к file:// (чтение/запись MatrixConfig.qml).
-#
-exec env QML_XHR_ALLOW_FILE_READ=1 QML_XHR_ALLOW_FILE_WRITE=1 QML_DISABLE_DISK_CACHE=1 \
-    qml6 "$HOME/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MatrixSettings.qml"

@@ -15,6 +15,5 @@ else
     echo "Оверрайд не установлен: $OVR"
 fi
 
-rm -f "$HOME/.local/bin/matrix-plasma-settings"
-echo "Обёртка настроек удалена."
+echo "Приложение matrix-plasma-settings не удаляется (это отдельное приложение)."
 echo "Чтобы применить изменение, выполите перелогин или перезапуск sddm-plasma."
