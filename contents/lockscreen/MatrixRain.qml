@@ -30,17 +30,14 @@ import QtQuick
 Item {
     id: root
 
-    // ---- Настройки (дефолты — апстрим src/main.h). ----
-    // В локскрине значения подставляет патч LockScreenUi.qml из контекстного
-    // свойства config (KConfigPropertyMap из config.xml, группа General):
-    //   amount: config.amount, density: config.density, и т.д.
-    // На странице настроек KCM значение хранится в kscreenlockerrc [Greeter][LnF].
-    property int amount: 26      // глифов в палитре, 1-26 (AMOUNT_MIN/MAX)
-    property int density: 30     // плотность дождя, 5-50 (DENSITY_MIN/MAX)
-    property int speed: 6        // скорость падения, 1-10 (SPEED_MIN/MAX)
-    property int hue: 85         // тон, 1-255 (HUE_MIN/MAX)
-    property bool random: false  // случайные цвета (Random)
-    property bool smooth: true   // плавная смена тона (RandomSmoothTransition)
+    // ---- Настройки (источник — синглтон MatrixConfig из qmldir) ----
+    property int amount: MatrixConfig.amount      // глифов в палитре, 1-26 (AMOUNT_MIN/MAX)
+    property int density: MatrixConfig.density    // плотность дождя, 5-50 (DENSITY_MIN/MAX)
+    property int speed: MatrixConfig.speed        // скорость падения, 1-10 (SPEED_MIN/MAX)
+    property int hue: MatrixConfig.hue            // тон, 1-255 (HUE_MIN/MAX)
+    property bool random: MatrixConfig.random     // случайные цвета (Random)
+    property bool smooth: MatrixConfig.smooth     // плавная смена тона (RandomSmoothTransition)
+    property bool escOnly: MatrixConfig.escOnly   // не используется на локскрине, см. шапку
 
     // ---- Константы оригинала (src/main.h) ----
     readonly property int glyphW: 14          // GLYPH_WIDTH
