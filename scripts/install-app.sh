@@ -22,12 +22,20 @@ cmake -S "$SRC/app" -B "$SRC/build/app" \
 cmake --build "$SRC/build/app"
 cmake --install "$SRC/build/app"
 
+# Чистка артефактов прежнего имени (matrix-plasma-lockscreen):
+# иначе в меню приложений остаётся второй «Matrix Settings»
+# на уже несуществующий бинарь.
+rm -f "$PREFIX/share/applications/matrix-plasma-settings.desktop" \
+      "$PREFIX/bin/matrix-plasma-settings"
+rm -rf "$PREFIX/share/matrix-plasma-lockscreen"
+
 rm -rf "$STAGE/scripts" "$STAGE/contents"
 mkdir -p "$STAGE"
 cp -r "$SRC/scripts" "$SRC/contents" "$STAGE/"
 chmod +x "$STAGE/scripts"/*.sh
 
 echo "Приложение: $PREFIX/bin/matrix-settings"
+echo "Полноэкранная заставка: $PREFIX/bin/matrix-screensaver"
 echo "Стажировка: $STAGE"
 echo "Запуск: меню приложений -> Настройки -> Matrix Settings"
 echo "Заставка по умолчанию выключена: включите её в окне приложения."
