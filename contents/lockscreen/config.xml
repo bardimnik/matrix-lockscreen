@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+                           http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <entry name="amount" type="Int">
+      <label>Число глифов в палитре.</label>
+      <default>26</default>
+    </entry>
+    <entry name="density" type="Int">
+      <label>Плотность дождя.</label>
+      <default>30</default>
+    </entry>
+    <entry name="speed" type="Int">
+      <label>Скорость падения глифов.</label>
+      <default>6</default>
+    </entry>
+    <entry name="hue" type="Int">
+      <label>Тон дождя.</label>
+      <default>85</default>
+    </entry>
+    <entry name="random" type="Bool">
+      <label>Случайные цвета.</label>
+      <default>false</default>
+    </entry>
+    <entry name="smooth" type="Bool">
+      <label>Плавная смена тона.</label>
+      <default>true</default>
+    </entry>
+    <!-- Ключи системного пакета: LockScreenUi.qml на них ссылается.
+         Часы и медиа скрыты патчем install.sh, поэтому дефолты false;
+         ключи нужны, чтобы привязки не получали undefined. -->
+    <entry name="alwaysShowClock" type="Bool">
+      <label>Показывать часы.</label>
+      <default>false</default>
+    </entry>
+    <entry name="hideClockWhenIdle" type="Bool">
+      <label>Скрывать часы при скрытом запросе пароля.</label>
+      <default>false</default>
+    </entry>
+    <entry name="showMediaControls" type="Bool">
+      <label>Показывать управление воспроизведением.</label>
+      <default>false</default>
+    </entry>
+  </group>
+
+</kcfg>
