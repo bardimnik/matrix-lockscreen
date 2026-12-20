@@ -41,11 +41,16 @@ Item {
     property int hue: MatrixConfig.hue            // тон, 1-255 (HUE_MIN/MAX)
     property bool random: MatrixConfig.random     // случайные цвета (Random)
     property bool smooth: MatrixConfig.smooth     // плавная смена тона (RandomSmoothTransition)
-    property bool escOnly: MatrixConfig.escOnly   // не используется на локскрине, см. шапку
+    property string fontFamily: MatrixConfig.fontFamily || "monospace"  // моноширинное семейство
+    property int fontSize: (MatrixConfig.fontSize > 0) ? MatrixConfig.fontSize : 12  // размер глифа в px
+    property bool cyrillic: MatrixConfig.cyrillic || false  // кириллическая палитра
+    property bool escOnly: MatrixConfig.escOnly || false  // не используется на локскрине, см. шапку
 
     // ---- Константы оригинала (src/main.h) ----
-    readonly property int glyphW: 14          // GLYPH_WIDTH
-    readonly property int glyphH: 14          // GLYPH_HEIGHT
+    // Размер ячейки следует за fontSize (оригинал: фиксированные 14×14,
+    // здесь 14 = fontSize по умолчанию 12 + 2 px запаса).
+    readonly property int glyphW: fontSize + 2
+    readonly property int glyphH: fontSize + 2
     readonly property int maxIntensity: 5     // MAX_INTENSITY
     readonly property int amountMin: 1        // AMOUNT_MIN
     readonly property int amountMax: 26       // AMOUNT_MAX
@@ -56,9 +61,13 @@ Item {
     readonly property int hueMin: 1           // HUE_MIN
     readonly property int hueMax: 255         // HUE_MAX
 
-    // Палитра глифов. Оригинал брал индекс = rand % amount, т.е. использовал
+    // Палитры глифов. Оригинал брал индекс = rand % amount, т.е. использовал
     // первые `amount` глифов спрайта; здесь первые `amount` символов строки.
-    readonly property string glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+    // Кириллическая палитра — расширение: нужны шрифт с кириллицей и
+    // включённый флаг cyrillic (например, DejaVu Sans Mono, Hack).
+    readonly property string latinGlyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+    readonly property string cyrillicGlyphs: "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789"
+    readonly property string glyphs: cyrillic ? cyrillicGlyphs : latinGlyphs
 
     // ---- Состояние ----
     // Колонки: массив объектов { cells: [{intensity, glyphIdx}], rows,
@@ -93,6 +102,7 @@ Item {
     onWidthChanged: rebuild()
     onHeightChanged: rebuild()
     onAmountChanged: rebuild()
+    onFontSizeChanged: rebuild()
     Component.onCompleted: rebuild()
 
     function rebuild() {
@@ -258,7 +268,9 @@ Item {
     Canvas {
         id: canvas
         anchors.fill: parent
-        antialiasing: false
+        // Сглаживание включено: бимэп-шрифты (например, Terminus)
+        // без него при 12 px почти не видны.
+        antialiasing: true
 
         onPaint: {
             var ctx = getContext("2d")
@@ -266,7 +278,9 @@ Item {
             ctx.fillRect(0, 0, width, height)
 
             var glyphs = root.glyphs
-            var font = (root.glyphH - 2) + "px monospace"
+            // Семейство в кавычках: имена с пробелами («DejaVu Sans Mono»)
+            // без них Canvas не разбирает; пустое/отсутствующее — monospace.
+            var font = root.fontSize + "px \"" + (root.fontFamily || "monospace") + "\""
 
             for (var x = 0; x < root.numCols; x++) {
                 var col = root.columns[x]

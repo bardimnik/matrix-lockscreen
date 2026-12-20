@@ -21,5 +21,8 @@ QtObject {
     property int hue: 85          // тон «дождя» (1-255)
     property bool random: false   // случайные цвета
     property bool smooth: true    // плавная смена тона
+    property string fontFamily: "monospace"  // моноширинное семейство шрифта
+    property int fontSize: 12                // размер глифа в px (8-32)
+    property bool cyrillic: false            // кириллическая палитра глифов
     property bool escOnly: false  // закрывать только по Esc (паритет с апстримом)
 }

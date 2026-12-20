@@ -3,7 +3,7 @@ import MatrixSettings
 
 // Полноэкранная заставка «матричного дождя» для окружений без
 // QML-оверрайда локскрина (GNOME, XFCE и др.). Тот же MatrixRain и
-// те же шесть настроек, что и в окне matrix-settings; значения
+// те же настройки, что и в окне matrix-settings; значения
 // берутся только из QSettings через settingsBackend (только чтение).
 // Пароль не спрашивается: это заставка по простою, а не локскрин.
 // Выход — по клавише, клику или движению мыши (первое событие
@@ -24,6 +24,9 @@ Window {
         hue: settingsBackend.hue
         random: settingsBackend.random
         smooth: settingsBackend.smooth
+        fontFamily: settingsBackend.fontFamily
+        fontSize: settingsBackend.fontSize
+        cyrillic: settingsBackend.cyrillic
     }
 
     MouseArea {

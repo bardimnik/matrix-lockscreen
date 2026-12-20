@@ -25,7 +25,8 @@ Window {
         // ---- Живой предпросмотр ----
         QQC2.Frame {
             Layout.fillWidth: true
-            Layout.preferredHeight: 280
+            Layout.fillHeight: true
+            Layout.minimumHeight: 200
             background: Rectangle { color: "black" }
 
             MatrixRain {
@@ -36,6 +37,9 @@ Window {
                 hue: settingsBackend.hue
                 random: settingsBackend.random
                 smooth: settingsBackend.smooth
+                fontFamily: settingsBackend.fontFamily
+                fontSize: settingsBackend.fontSize
+                cyrillic: settingsBackend.cyrillic
             }
         }
 
@@ -80,6 +84,31 @@ Window {
                 onValueChanged: settingsBackend.hue = value
             }
             QQC2.Label { text: settingsBackend.hue; Layout.preferredWidth: 30 }
+
+            QQC2.Label { text: qsTr("Шрифт:") }
+            QQC2.ComboBox {
+                id: fontCombo
+                Layout.fillWidth: true
+                model: settingsBackend.monospaceFontFamilies()
+                // Без привязки currentIndex: пересоздание model при смене
+                // любого свойства бэкенда сбивало выбор. Начальный индекс —
+                // в Component.onCompleted, внешние смены — в Connections.
+                onActivated: (index) => { settingsBackend.fontFamily = model[index] }
+                Component.onCompleted: {
+                    const idx = model.indexOf(settingsBackend.fontFamily)
+                    if (idx >= 0) currentIndex = idx
+                }
+            }
+            QQC2.Label { text: ""; Layout.preferredWidth: 30 }
+
+            QQC2.Label { text: qsTr("Размер шрифта (8-32):") }
+            QQC2.Slider {
+                Layout.fillWidth: true
+                from: 8; to: 32; stepSize: 1
+                value: settingsBackend.fontSize
+                onValueChanged: settingsBackend.fontSize = value
+            }
+            QQC2.Label { text: settingsBackend.fontSize; Layout.preferredWidth: 30 }
         }
 
         QQC2.CheckBox {
@@ -93,6 +122,12 @@ Window {
             checked: settingsBackend.smooth
             enabled: settingsBackend.random
             onToggled: settingsBackend.smooth = checked
+        }
+
+        QQC2.CheckBox {
+            text: qsTr("Кириллица")
+            checked: settingsBackend.cyrillic
+            onToggled: settingsBackend.cyrillic = checked
         }
 
         QQC2.CheckBox {
@@ -127,5 +162,11 @@ Window {
     Connections {
         target: settingsBackend
         function onStatusMessage(message) { statusLabel.text = message }
+        // Внешняя смена шрифта («Сбросить») — вернуть список к значению.
+        function onFontFamilyChanged() {
+            const idx = fontCombo.model.indexOf(settingsBackend.fontFamily)
+            if (idx >= 0 && fontCombo.currentIndex !== idx)
+                fontCombo.currentIndex = idx
+        }
     }
 }

@@ -22,13 +22,28 @@ fi
 
 echo "== matrix-lockscreen: установка =="
 
-# 1. Свежая полная копия системного пакета (оверрайд = приоритетный пакет).
+# 1. Сохраняем существующий сгенерированный конфиг: в нём лежат
+#    настройки пользователя (шрифт, размер, кириллица и т.д.), а не
+#    значения по умолчанию из репозитория. Без этого перестановка
+#    сбрасывала бы настройки локскрина.
+OLD_CONFIG=""
+if [ -f "$DST/MatrixConfig.qml" ]; then
+    OLD_CONFIG="$(mktemp)"
+    cp "$DST/MatrixConfig.qml" "$OLD_CONFIG"
+fi
+
+# Свежая полная копия системного пакета (оверрайд = приоритетный пакет).
 rm -rf "$OVR"
 cp -r "$SYS" "$OVR"
 
 # 2. Накладываем наши файлы.
 cp "$SRC/contents/lockscreen/MatrixRain.qml" "$DST/"
-cp "$SRC/contents/lockscreen/MatrixConfig.qml" "$DST/"
+if [ -n "$OLD_CONFIG" ]; then
+    cp "$OLD_CONFIG" "$DST/MatrixConfig.qml"
+    rm -f "$OLD_CONFIG"
+else
+    cp "$SRC/contents/lockscreen/MatrixConfig.qml" "$DST/"
+fi
 
 # 2a. Объявляем наш синглтон в qmldir каталога — без этого same-directory
 #     резолв отдаёт имя типа, а не экземпляр синглтона (ср. PasswordSync).

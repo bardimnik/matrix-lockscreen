@@ -20,6 +20,9 @@ class MatrixSettingsBackend : public QObject
     Q_PROPERTY(int hue READ hue WRITE setHue NOTIFY hueChanged)
     Q_PROPERTY(bool random READ random WRITE setRandom NOTIFY randomChanged)
     Q_PROPERTY(bool smooth READ smooth WRITE setSmooth NOTIFY smoothChanged)
+    Q_PROPERTY(QString fontFamily READ fontFamily WRITE setFontFamily NOTIFY fontFamilyChanged)
+    Q_PROPERTY(int fontSize READ fontSize WRITE setFontSize NOTIFY fontSizeChanged)
+    Q_PROPERTY(bool cyrillic READ cyrillic WRITE setCyrillic NOTIFY cyrillicChanged)
     Q_PROPERTY(bool isInstalled READ isInstalled NOTIFY installedChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
 
@@ -34,6 +37,9 @@ public:
     int hue() const { return m_hue; }
     bool random() const { return m_random; }
     bool smooth() const { return m_smooth; }
+    QString fontFamily() const { return m_fontFamily; }
+    int fontSize() const { return m_fontSize; }
+    bool cyrillic() const { return m_cyrillic; }
     bool isInstalled() const { return m_isInstalled; }
     bool busy() const { return m_busy; }
 
@@ -43,6 +49,13 @@ public:
     void setHue(int value);
     void setRandom(bool value);
     void setSmooth(bool value);
+    void setFontFamily(const QString &value);
+    void setFontSize(int value);
+    void setCyrillic(bool value);
+
+    // Моноширинные семейства шрифтов системы (QFontDatabase, fixed pitch),
+    // плюс общее «monospace» первым. Для выпадающего списка в Main.qml.
+    Q_INVOKABLE QStringList monospaceFontFamilies() const;
 
     Q_INVOKABLE void saveSettings();
     Q_INVOKABLE void resetToDefaults();
@@ -55,6 +68,9 @@ Q_SIGNALS:
     void hueChanged();
     void randomChanged();
     void smoothChanged();
+    void fontFamilyChanged();
+    void fontSizeChanged();
+    void cyrillicChanged();
     void installedChanged();
     void busyChanged();
     void statusMessage(const QString &message);
@@ -76,6 +92,9 @@ private:
     int m_hue = 85;
     bool m_random = false;
     bool m_smooth = true;
+    QString m_fontFamily = QStringLiteral("monospace");
+    int m_fontSize = 12;
+    bool m_cyrillic = false;
     bool m_isInstalled = false;
     bool m_busy = false;
 };

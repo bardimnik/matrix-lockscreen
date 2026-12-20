@@ -2,6 +2,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFontDatabase>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
@@ -16,6 +17,8 @@ constexpr int kSpeedMin = 1;
 constexpr int kSpeedMax = 10;
 constexpr int kHueMin = 1;
 constexpr int kHueMax = 255;
+constexpr int kFontSizeMin = 8;
+constexpr int kFontSizeMax = 32;
 } // namespace
 
 MatrixSettingsBackend::MatrixSettingsBackend(QObject *parent, bool readOnly)
@@ -38,6 +41,12 @@ MatrixSettingsBackend::MatrixSettingsBackend(QObject *parent, bool readOnly)
         m_random = m_settings.value(QStringLiteral("random"), m_random).toBool();
         m_smooth = m_settings.value(QStringLiteral("smooth"), m_smooth).toBool();
     }
+    // Шрифт, размер и кириллица читаются независимо от amount:
+    // в старых конфигах их просто нет, остаются значения по умолчанию.
+    const QString savedFont = m_settings.value(QStringLiteral("fontFamily"), m_fontFamily).toString().trimmed();
+    m_fontFamily = savedFont.isEmpty() ? QStringLiteral("monospace") : savedFont;
+    m_fontSize = qBound(kFontSizeMin, kFontSizeMax, m_settings.value(QStringLiteral("fontSize"), m_fontSize).toInt());
+    m_cyrillic = m_settings.value(QStringLiteral("cyrillic"), m_cyrillic).toBool();
     m_settings.endGroup();
 
     refreshInstalled();
@@ -119,6 +128,46 @@ void MatrixSettingsBackend::setSmooth(bool value)
     }
 }
 
+void MatrixSettingsBackend::setFontFamily(const QString &value)
+{
+    const QString family = value.trimmed();
+    const QString normalized = family.isEmpty() ? QStringLiteral("monospace") : family;
+    if (normalized != m_fontFamily) {
+        m_fontFamily = normalized;
+        Q_EMIT fontFamilyChanged();
+    }
+}
+
+void MatrixSettingsBackend::setFontSize(int value)
+{
+    value = qBound(kFontSizeMin, kFontSizeMax, value);
+    if (value != m_fontSize) {
+        m_fontSize = value;
+        Q_EMIT fontSizeChanged();
+    }
+}
+
+void MatrixSettingsBackend::setCyrillic(bool value)
+{
+    if (value != m_cyrillic) {
+        m_cyrillic = value;
+        Q_EMIT cyrillicChanged();
+    }
+}
+
+QStringList MatrixSettingsBackend::monospaceFontFamilies() const
+{
+    QFontDatabase db;
+    QStringList families;
+    for (const QString &family : db.families()) {
+        if (db.isFixedPitch(family))
+            families.append(family);
+    }
+    if (!families.contains(QStringLiteral("monospace")))
+        families.prepend(QStringLiteral("monospace"));
+    return families;
+}
+
 void MatrixSettingsBackend::persistToQSettings()
 {
     m_settings.beginGroup(QStringLiteral("General"));
@@ -128,6 +177,9 @@ void MatrixSettingsBackend::persistToQSettings()
     m_settings.setValue(QStringLiteral("hue"), m_hue);
     m_settings.setValue(QStringLiteral("random"), m_random);
     m_settings.setValue(QStringLiteral("smooth"), m_smooth);
+    m_settings.setValue(QStringLiteral("fontFamily"), m_fontFamily);
+    m_settings.setValue(QStringLiteral("fontSize"), m_fontSize);
+    m_settings.setValue(QStringLiteral("cyrillic"), m_cyrillic);
     m_settings.endGroup();
     m_settings.sync();
 }
@@ -151,6 +203,11 @@ bool MatrixSettingsBackend::writeGeneratedConfig()
         << QStringLiteral("    property int hue: %1          // тон «дождя» (1-255)\n").arg(m_hue)
         << QStringLiteral("    property bool random: %1   // случайные цвета\n").arg(m_random ? "true" : "false")
         << QStringLiteral("    property bool smooth: %1    // плавная смена тона\n").arg(m_smooth ? "true" : "false")
+        << QStringLiteral("    property string fontFamily: %1 // моноширинное семейство шрифта\n")
+               .arg(QStringLiteral("\"") + m_fontFamily.replace('\\', QStringLiteral("\\\\")).replace('"', QStringLiteral("\\\"")) + QStringLiteral("\""))
+        << QStringLiteral("    property int fontSize: %1       // размер глифа в px (8-32)\n").arg(m_fontSize)
+        << QStringLiteral("    property bool cyrillic: %1  // кириллическая палитра глифов\n").arg(m_cyrillic ? "true" : "false")
+        << QStringLiteral("    property bool escOnly: false  // закрывать только по Esc (паритет с апстримом)\n")
         << QStringLiteral("}\n");
     return true;
 }
@@ -173,6 +230,7 @@ void MatrixSettingsBackend::importFromOverrideConfig()
         else if (key == QLatin1String("density")) setDensity(value);
         else if (key == QLatin1String("speed")) setSpeed(value);
         else if (key == QLatin1String("hue")) setHue(value);
+        else if (key == QLatin1String("fontSize")) setFontSize(value);
     }
     it = boolRe.globalMatch(text);
     while (it.hasNext()) {
@@ -180,6 +238,17 @@ void MatrixSettingsBackend::importFromOverrideConfig()
         const bool value = m.captured(2) == QLatin1String("true");
         if (m.captured(1) == QLatin1String("random")) setRandom(value);
         else if (m.captured(1) == QLatin1String("smooth")) setSmooth(value);
+        else if (m.captured(1) == QLatin1String("cyrillic")) setCyrillic(value);
+    }
+    // Строковые свойства: fontFamily. Экранированные \" и \\ возвращаем.
+    const QRegularExpression stringRe(QStringLiteral(R"RE(property\s+string\s+(\w+):\s*"((?:\\.|[^"\\])*)")RE"));
+    it = stringRe.globalMatch(text);
+    while (it.hasNext()) {
+        const QRegularExpressionMatch m = it.next();
+        QString value = m.captured(2);
+        value.replace(QStringLiteral("\\\""), QStringLiteral("\""));
+        value.replace(QStringLiteral("\\\\"), QStringLiteral("\\"));
+        if (m.captured(1) == QLatin1String("fontFamily")) setFontFamily(value);
     }
 }
 
@@ -227,6 +296,9 @@ void MatrixSettingsBackend::resetToDefaults()
     setHue(85);
     setRandom(false);
     setSmooth(true);
+    setFontFamily(QStringLiteral("monospace"));
+    setFontSize(12);
+    setCyrillic(false);
     Q_EMIT statusMessage(QStringLiteral("Значения по умолчанию (ещё не сохранены)."));
 }
 
