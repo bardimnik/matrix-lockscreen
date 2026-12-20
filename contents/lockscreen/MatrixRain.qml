@@ -25,7 +25,11 @@ import QtQuick
       - нет частичной отрисовки (GLYPH_REDRAW) — канвас перерисовывается
       - целиком, что для локскрина не критично;
       - настройка escOnly не применяется: на локскрине экран закрывает
-        ввод пароля, а не клавиша.
+        ввод пароля, а не клавиша;
+      - при random=true тон берётся на ячейку, а не общий на весь дождь
+        (в оригинале MakeBitmap перекрашивает весь спрайт одним new_hue):
+        smooth — общий тон дрейфует, как в оригинале, плюс сдвиг ±24
+        на ячейку; без smooth — независимый случайный тон на ячейку.
 */
 Item {
     id: root
@@ -64,6 +68,27 @@ Item {
     property int numRows: 0
     property real currentHue: hue
     property int frame: 0
+    // Кэш базовых цветов по тону 0..255 (s=100, l=50) — строится один раз.
+    property var huePalette: []
+
+    function randomHue() {
+        return hueMin + Math.floor(Math.random() * (hueMax - hueMin + 1))
+    }
+
+    // Сдвиг тона ячейки относительно общего тона (только для smooth).
+    function randomHueOffset() {
+        return Math.floor(Math.random() * 49) - 24
+    }
+
+    function hueColor(h) {
+        if (huePalette.length === 0) {
+            var palette = []
+            for (var i = 0; i <= hueMax; i++)
+                palette.push(hslToRgb(i, 100, 50))
+            huePalette = palette
+        }
+        return huePalette[((h % (hueMax + 1)) + (hueMax + 1)) % (hueMax + 1)]
+    }
 
     onWidthChanged: rebuild()
     onHeightChanged: rebuild()
@@ -85,7 +110,7 @@ Item {
     function newColumn() {
         var cells = []
         for (var y = 0; y < numRows; y++)
-            cells.push({ intensity: 0, glyphIdx: 0 })
+            cells.push({ intensity: 0, glyphIdx: 0, hue: randomHue(), hueOffset: randomHueOffset() })
         return {
             cells: cells,
             rows: numRows,
@@ -118,6 +143,8 @@ Item {
             if (ci < lastIntensity && ci === 0) {
                 cell.intensity = maxIntensity - 1
                 cell.glyphIdx = Math.floor(Math.random() * amount)
+                cell.hue = randomHue()
+                cell.hueOffset = randomHueOffset()
                 y += 1
             }
             // верх «прогона»: гасить хвост, пока он не исчезнет
@@ -163,6 +190,8 @@ Item {
                 break
             var r = Math.floor(Math.random() * 0x7FFFFFFF)
             col.cells[y].glyphIdx = r % amount
+            col.cells[y].hue = randomHue()
+            col.cells[y].hueOffset = randomHueOffset()
             y += r % 10
         }
     }
@@ -236,9 +265,6 @@ Item {
             ctx.fillStyle = "black"
             ctx.fillRect(0, 0, width, height)
 
-            // базовый цвет дождя из текущего тона (оригинал: MakeBitmap
-            // перекрашивает палитру спрайта глифов под тон)
-            var base = root.hslToRgb(root.currentHue, 100, 50)
             var glyphs = root.glyphs
             var font = (root.glyphH - 2) + "px monospace"
 
@@ -255,8 +281,18 @@ Item {
                     var intensity = cell.intensity
                     if (intensity >= root.maxIntensity - 1 && root.isBlipCell(col, y))
                         intensity = root.maxIntensity
-                    // интенсивность 0..5 → прозрачность 0.2..1.0
+                    // интенсивность 0..5 → яркость 0.2..1.0
                     var a = 0.2 + 0.8 * (intensity / root.maxIntensity)
+                    // Тон ячейки: при random — собственный (smooth: общий
+                    // дрейфующий тон ± сдвиг ячейки), иначе единый currentHue.
+                    var h = root.currentHue
+                    if (root.random) {
+                        if (root.smooth)
+                            h = root.currentHue + (cell.hueOffset || 0)
+                        else
+                            h = cell.hue || root.currentHue
+                    }
+                    var base = root.hueColor(h)
                     ctx.fillStyle = Qt.rgba(base.r * a, base.g * a, base.b * a, 1)
                     var ch = glyphs.charAt(cell.glyphIdx % glyphs.length)
                     ctx.fillText(ch, x * root.glyphW, (y + 1) * root.glyphH - 2)
