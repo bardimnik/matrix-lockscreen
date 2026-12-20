@@ -23,7 +23,7 @@ GPL-2.0-or-later (наследуется от апстрима). См. [LICENSE]
 ## Установка (оверрайд локскрина)
 
 ```bash
-./scripts/install.sh     # копирует оверрайд в ~/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/
+./scripts/install.sh     # копирует пакет оболочки в ~/.local/share/plasma/shells/ и накладывает MatrixRain.qml/MatrixConfig.qml в contents/lockscreen/
 ./scripts/uninstall.sh   # убирает оверрайд
 ```
 
@@ -32,7 +32,7 @@ GPL-2.0-or-later (наследуется от апстрима). См. [LICENSE]
 ## Приложение настроек
 
 Отдельное приложение `matrix-settings` (C++/QtQuick): живой предпросмотр
-дождя, шесть настроек, включение/отключение заставки (установка/снятие оверрайда).
+дождя, девять настроек, включение/отключение заставки (установка/снятие оверрайда).
 Требуется Qt 6 и CMake.
 
 ```bash

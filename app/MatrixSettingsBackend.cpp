@@ -165,6 +165,10 @@ QStringList MatrixSettingsBackend::monospaceFontFamilies() const
     }
     if (!families.contains(QStringLiteral("monospace")))
         families.prepend(QStringLiteral("monospace"));
+    // Текущий шрифт (например, импортированный из оверрайда) — в список,
+    // даже если он не моноширинный по базе: иначе комбобокс не найдёт его.
+    if (!m_fontFamily.isEmpty() && !families.contains(m_fontFamily))
+        families.append(m_fontFamily);
     return families;
 }
 
@@ -209,6 +213,8 @@ bool MatrixSettingsBackend::writeGeneratedConfig()
         << QStringLiteral("    property bool cyrillic: %1  // кириллическая палитра глифов\n").arg(m_cyrillic ? "true" : "false")
         << QStringLiteral("    property bool escOnly: false  // закрывать только по Esc (паритет с апстримом)\n")
         << QStringLiteral("}\n");
+    out.flush();
+    file.close();
     return true;
 }
 
@@ -314,9 +320,18 @@ void MatrixSettingsBackend::runScript(const QString &name, bool enable)
 
     auto *process = new QProcess(this);
     process->setProcessChannelMode(QProcess::MergedChannels);
-    connect(process, &QProcess::finished, this, [this, process, enable](int exitCode) {
+    // finished и errorOccurred могут сработать оба: второй обработчик не
+    // должен тронуть уже запланированный на удаление процесс.
+    bool *done = new bool(false);
+    connect(process, &QProcess::finished, this, [this, process, enable, done](int exitCode) {
+        if (*done) {
+            delete done;
+            return;
+        }
+        *done = true;
         const QString output = QString::fromUtf8(process->readAllStandardOutput()).trimmed();
         process->deleteLater();
+        delete done;
         m_busy = false;
         Q_EMIT busyChanged();
         refreshInstalled();
@@ -338,8 +353,14 @@ void MatrixSettingsBackend::runScript(const QString &name, bool enable)
             Q_EMIT statusMessage(QStringLiteral("Скрипт завершился с ошибкой (%1). %2").arg(exitCode).arg(output));
         }
     });
-    connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
+    connect(process, &QProcess::errorOccurred, this, [this, process, done](QProcess::ProcessError error) {
+        if (*done) {
+            delete done;
+            return;
+        }
+        *done = true;
         process->deleteLater();
+        delete done;
         m_busy = false;
         Q_EMIT busyChanged();
         Q_EMIT statusMessage(QStringLiteral("Не удалось запустить скрипт (%1).").arg(static_cast<int>(error)));

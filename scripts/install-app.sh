@@ -34,6 +34,14 @@ mkdir -p "$STAGE"
 cp -r "$SRC/scripts" "$SRC/contents" "$STAGE/"
 chmod +x "$STAGE/scripts"/*.sh
 
+# Если оверрайд уже установлен, обновляем его из новой стажировки:
+# иначе MatrixRain.qml локскрина отстаёт от приложения, и новые
+# возможности рендера (шрифт, размер) не доходят до Win+L.
+if [ -d "$HOME/.local/share/plasma/shells/org.kde.plasma.desktop" ]; then
+    echo "Обновление установленного оверрайда локскрина..."
+    "$STAGE/scripts/install.sh"
+fi
+
 echo "Приложение: $PREFIX/bin/matrix-settings"
 echo "Полноэкранная заставка: $PREFIX/bin/matrix-screensaver"
 echo "Стажировка: $STAGE"

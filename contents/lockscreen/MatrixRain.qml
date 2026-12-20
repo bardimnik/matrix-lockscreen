@@ -255,7 +255,8 @@ Item {
     }
 
     // ---- Основной цикл ----
-    // Интервал как в оригинале: ((SPEED_MAX - speed) + SPEED_MIN) * 10 мс
+    // Интервал как в оригинале: ((SPEED_MAX - speed) + SPEED_MIN) * 10 мс,
+    // но не ниже 16 мс: таймеры QML точнее не работают.
     Timer {
         id: ticker
         interval: Math.max(16, ((root.speedMax - root.speed) + root.speedMin) * 10)
@@ -281,12 +282,12 @@ Item {
             // Семейство в кавычках: имена с пробелами («DejaVu Sans Mono»)
             // без них Canvas не разбирает; пустое/отсутствующее — monospace.
             var font = root.fontSize + "px \"" + (root.fontFamily || "monospace") + "\""
+            ctx.font = font
 
             for (var x = 0; x < root.numCols; x++) {
                 var col = root.columns[x]
                 if (!col)
                     continue
-                ctx.font = font
                 for (var y = 0; y < col.rows; y++) {
                     var cell = col.cells[y]
                     if (cell.intensity <= 0)

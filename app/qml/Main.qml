@@ -83,15 +83,15 @@ Window {
                 enabled: !settingsBackend.random
                 onValueChanged: settingsBackend.hue = value
             }
-            QQC2.Label { text: settingsBackend.hue; Layout.preferredWidth: 30 }
+            QQC2.Label { text: settingsBackend.random ? "" : settingsBackend.hue; Layout.preferredWidth: 30 }
 
             QQC2.Label { text: qsTr("Шрифт:") }
             QQC2.ComboBox {
                 id: fontCombo
                 Layout.fillWidth: true
                 model: settingsBackend.monospaceFontFamilies()
-                // Без привязки currentIndex: пересоздание model при смене
-                // любого свойства бэкенда сбивало выбор. Начальный индекс —
+                // Без привязки currentIndex: привязка приводила к
+                // самопроизвольным сменам выбора. Начальный индекс —
                 // в Component.onCompleted, внешние смены — в Connections.
                 onActivated: (index) => { settingsBackend.fontFamily = model[index] }
                 Component.onCompleted: {
