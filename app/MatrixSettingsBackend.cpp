@@ -18,15 +18,16 @@ constexpr int kHueMin = 1;
 constexpr int kHueMax = 255;
 } // namespace
 
-MatrixSettingsBackend::MatrixSettingsBackend(QObject *parent)
+MatrixSettingsBackend::MatrixSettingsBackend(QObject *parent, bool readOnly)
     : QObject(parent)
     , m_settings(QStringLiteral("matrix-lockscreen"),
                  QStringLiteral("matrix-settings"))
 {
     // Сначала дефолты, затем сохранённые значения, затем (если сохранённых
-    // нет) миграция из старого конфига после переименования проекта,
-    // затем (если и того нет) импорт из установленного оверрайда.
-    if (!m_settings.contains(QStringLiteral("General/amount")))
+    // нет и это не режим только для чтения) миграция из старого конфига
+    // после переименования проекта, затем (если и того нет) импорт из
+    // установленного оверрайда. Заставка (readOnly) — только QSettings.
+    if (!readOnly && !m_settings.contains(QStringLiteral("General/amount")))
         migrateLegacySettings();
     m_settings.beginGroup(QStringLiteral("General"));
     if (m_settings.contains(QStringLiteral("amount"))) {
@@ -40,7 +41,7 @@ MatrixSettingsBackend::MatrixSettingsBackend(QObject *parent)
     m_settings.endGroup();
 
     refreshInstalled();
-    if (!m_settings.contains(QStringLiteral("General/amount")) && m_isInstalled) {
+    if (!readOnly && !m_settings.contains(QStringLiteral("General/amount")) && m_isInstalled) {
         importFromOverrideConfig();
     }
 }

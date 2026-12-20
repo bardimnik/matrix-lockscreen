@@ -24,7 +24,9 @@ class MatrixSettingsBackend : public QObject
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
 
 public:
-    explicit MatrixSettingsBackend(QObject *parent = nullptr);
+    // readOnly — для полноэкранной заставки: только чтение QSettings,
+    // без миграции из старого конфига и без импорта из оверрайда.
+    explicit MatrixSettingsBackend(QObject *parent = nullptr, bool readOnly = false);
 
     int amount() const { return m_amount; }
     int density() const { return m_density; }

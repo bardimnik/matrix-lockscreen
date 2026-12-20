@@ -10,7 +10,7 @@ int main(int argc, char *argv[])
     app.setApplicationName(QStringLiteral("matrix-screensaver"));
     app.setOrganizationName(QStringLiteral("matrix-lockscreen"));
 
-    MatrixSettingsBackend backend;
+    MatrixSettingsBackend backend(nullptr, /* readOnly = */ true);
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("settingsBackend"), &backend);
     engine.loadFromModule(QStringLiteral("MatrixSettings"), QStringLiteral("Screensaver"));
