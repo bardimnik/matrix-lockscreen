@@ -1,8 +1,8 @@
-# matrix-plasma-lockscreen — ход работ
+# matrix-lockscreen — ход работ
 
-План: /home/bardimnik/.opencode/plan/matrix-plasma-lockscreen-plan.md
+План: /home/bardimnik/.opencode/plan/matrix-lockscreen-plan.md
 
-- [x] 1. Переименование: директория → matrix-plasma-lockscreen, форк GitHub → matrix-plasma-lockscreen, remote origin
+- [x] 1. Переименование: директория → matrix-lockscreen, форк GitHub → matrix-lockscreen, remote origin
 - [x] 2. Скелет проекта: структура, LICENSE, README, glyph.png
 - [x] 3. Ядро дождя MatrixRain.qml (перенос ScrollMatrixColumn/RandomGlyph/DarkenGlyph)
 - [x] 4. Оверрайд локскрина (LockScreenUi + слой MatrixRain), controlled-тест

@@ -1,4 +1,4 @@
-# matrix-plasma-lockscreen
+# matrix-lockscreen
 
 Заставка «матричный дождь» для KDE Plasma 6 (Wayland/X11) в виде QML-оверрайда экрана блокировки.
 
@@ -29,7 +29,7 @@ GPL-2.0-or-later (наследуется от апстрима). См. [LICENSE]
 
 ## Приложение настроек
 
-Отдельное приложение `matrix-plasma-settings` (C++/QtQuick): живой предпросмотр
+Отдельное приложение `matrix-settings` (C++/QtQuick): живой предпросмотр
 дождя, шесть настроек, включение/отключение заставки (установка/снятие оверрайда).
 Требуется Qt 6 и CMake.
 
@@ -38,8 +38,8 @@ GPL-2.0-or-later (наследуется от апстрима). См. [LICENSE]
 ```
 
 Запуск: меню приложений → Настройки → Matrix Settings (бинарь
-`~/.local/bin/matrix-plasma-settings`). Настройки хранятся в `QSettings`
-(`~/.config/matrix-plasma-lockscreen/matrix-plasma-settings.conf`). При сохранении
+`~/.local/bin/matrix-settings`). Настройки хранятся в `QSettings`
+(`~/.config/matrix-lockscreen/matrix-settings.conf`). При сохранении
 (если оверрайд установлен) приложение перезаписывает конфиг — QML-синглтон
 `MatrixConfig.qml` внутри оверрайда локскрина. Новые значения вступают в силу
 при следующей блокировке экрана (гритер сам ставит `QML_DISABLE_DISK_CACHE=1`,

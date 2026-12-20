@@ -7,13 +7,13 @@
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
-    app.setApplicationName(QStringLiteral("matrix-plasma-settings"));
-    app.setOrganizationName(QStringLiteral("matrix-plasma-lockscreen"));
+    app.setApplicationName(QStringLiteral("matrix-settings"));
+    app.setOrganizationName(QStringLiteral("matrix-lockscreen"));
 
     MatrixSettingsBackend backend;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("settingsBackend"), &backend);
-    engine.loadFromModule(QStringLiteral("MatrixPlasmaSettings"), QStringLiteral("Main"));
+    engine.loadFromModule(QStringLiteral("MatrixSettings"), QStringLiteral("Main"));
 
     if (engine.rootObjects().isEmpty()) {
         qWarning() << "engine.rootObjects() is empty";

@@ -20,8 +20,8 @@ constexpr int kHueMax = 255;
 
 MatrixSettingsBackend::MatrixSettingsBackend(QObject *parent)
     : QObject(parent)
-    , m_settings(QStringLiteral("matrix-plasma-lockscreen"),
-                 QStringLiteral("matrix-plasma-settings"))
+    , m_settings(QStringLiteral("matrix-lockscreen"),
+                 QStringLiteral("matrix-settings"))
 {
     // Сначала дефолты, затем сохранённые значения, затем (если сохранённых
     // нет) импорт из установленного оверрайда.
@@ -51,7 +51,7 @@ QString MatrixSettingsBackend::overrideLockScreenDir() const
 QString MatrixSettingsBackend::stagedScriptsDir() const
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-        + QStringLiteral("/matrix-plasma-lockscreen/scripts");
+        + QStringLiteral("/matrix-lockscreen/scripts");
 }
 
 void MatrixSettingsBackend::refreshInstalled()
@@ -138,7 +138,7 @@ bool MatrixSettingsBackend::writeGeneratedConfig()
     }
     QTextStream out(&file);
     out << QStringLiteral("pragma Singleton\nimport QtQuick\n\n/*\n")
-        << QStringLiteral("    MatrixConfig — сгенерировано приложением matrix-plasma-settings.\n")
+        << QStringLiteral("    MatrixConfig — сгенерировано приложением matrix-settings.\n")
         << QStringLiteral("    Значения вступят в силу при следующей блокировке экрана.\n*/\n")
         << QStringLiteral("QtObject {\n")
         << QStringLiteral("    property int amount: %1       // число глифов в палитре (1-26)\n").arg(m_amount)

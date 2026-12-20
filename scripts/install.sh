@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# matrix-plasma-lockscreen — установка оверрайда локскрина.
+# matrix-lockscreen — установка оверрайда локскрина.
 #
 # Копирует системный пакет оболочки org.kde.plasma.desktop в
 # ~/.local/share/plasma/shells/ (пользовательский оверрайд имеет приоритет),
@@ -20,7 +20,7 @@ if [ ! -d "$SYS" ]; then
     exit 1
 fi
 
-echo "== matrix-plasma-lockscreen: установка =="
+echo "== matrix-lockscreen: установка =="
 
 # 1. Свежая полная копия системного пакета (оверрайд = приоритетный пакет).
 rm -rf "$OVR"
@@ -46,5 +46,5 @@ sed -i 's/^\([[:space:]]*\)visible: y > 0 && config.alwaysShowClock$/\1visible: 
 sed -i 's/^\([[:space:]]*\)visible: !lockScreenUi.softwareRendering && config.alwaysShowClock$/\1visible: false/' "$DST/LockScreenUi.qml"
 
 echo "Установлено: $OVR"
-echo "Настройки: приложение matrix-plasma-settings (меню приложений)."
+echo "Настройки: приложение matrix-settings (меню приложений)."
 echo "Проверка: заблокируйте экран (Meta+L)."

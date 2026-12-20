@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import MatrixPlasmaSettings
+import MatrixSettings
 
 // Окно настроек «матричного дождя». Предпросмотр — тот же MatrixRain,
 // что и на локскрине; его свойства связаны со свойствами бэкенда

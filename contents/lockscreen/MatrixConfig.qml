@@ -5,7 +5,7 @@ import QtQuick
     MatrixConfig — хранилище настроек «матричного дождя».
 
     Это QML-синглтон с literal-значениями. Приложение
-    matrix-plasma-settings при сохранении ПЕРЕЗАПИСЫВАЕТ этот файл
+    matrix-settings при сохранении ПЕРЕЗАПИСЫВАЕТ этот файл
     (QFile, без XHR) в каталоге установленного оверрайда.
 
     Гритер (kscreenlocker_greet) запускает QML-движок с QML_DISABLE_DISK_CACHE=1,
