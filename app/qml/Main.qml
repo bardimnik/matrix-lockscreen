@@ -1,0 +1,131 @@
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import MatrixPlasmaSettings
+
+// Окно настроек «матричного дождя». Предпросмотр — тот же MatrixRain,
+// что и на локскрине; его свойства связаны со свойствами бэкенда
+// напрямую, поэтому предпросмотр меняется от слайдеров сразу,
+// а в файлы значения пишутся только по «Сохранить» или включению.
+Window {
+    id: root
+    width: 720
+    height: 600
+    minimumWidth: 560
+    minimumHeight: 480
+    title: qsTr("Matrix Settings")
+    visible: true
+    color: "#101010"
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 16
+        spacing: 12
+
+        // ---- Живой предпросмотр ----
+        QQC2.Frame {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 280
+            background: Rectangle { color: "black" }
+
+            MatrixRain {
+                anchors.fill: parent
+                amount: settingsBackend.amount
+                density: settingsBackend.density
+                speed: settingsBackend.speed
+                hue: settingsBackend.hue
+                random: settingsBackend.random
+                smooth: settingsBackend.smooth
+            }
+        }
+
+        // ---- Настройки ----
+        GridLayout {
+            Layout.fillWidth: true
+            columns: 3
+
+            QQC2.Label { text: qsTr("Глифы (1-26):") }
+            QQC2.Slider {
+                Layout.fillWidth: true
+                from: 1; to: 26; stepSize: 1
+                value: settingsBackend.amount
+                onValueChanged: settingsBackend.amount = value
+            }
+            QQC2.Label { text: settingsBackend.amount; Layout.preferredWidth: 30 }
+
+            QQC2.Label { text: qsTr("Плотность (5-50):") }
+            QQC2.Slider {
+                Layout.fillWidth: true
+                from: 5; to: 50; stepSize: 1
+                value: settingsBackend.density
+                onValueChanged: settingsBackend.density = value
+            }
+            QQC2.Label { text: settingsBackend.density; Layout.preferredWidth: 30 }
+
+            QQC2.Label { text: qsTr("Скорость (1-10):") }
+            QQC2.Slider {
+                Layout.fillWidth: true
+                from: 1; to: 10; stepSize: 1
+                value: settingsBackend.speed
+                onValueChanged: settingsBackend.speed = value
+            }
+            QQC2.Label { text: settingsBackend.speed; Layout.preferredWidth: 30 }
+
+            QQC2.Label { text: qsTr("Тон (1-255):") }
+            QQC2.Slider {
+                Layout.fillWidth: true
+                from: 1; to: 255; stepSize: 1
+                value: settingsBackend.hue
+                enabled: !settingsBackend.random
+                onValueChanged: settingsBackend.hue = value
+            }
+            QQC2.Label { text: settingsBackend.hue; Layout.preferredWidth: 30 }
+        }
+
+        QQC2.CheckBox {
+            text: qsTr("Случайные цвета")
+            checked: settingsBackend.random
+            onToggled: settingsBackend.random = checked
+        }
+
+        QQC2.CheckBox {
+            text: qsTr("Плавная смена тона")
+            checked: settingsBackend.smooth
+            enabled: settingsBackend.random
+            onToggled: settingsBackend.smooth = checked
+        }
+
+        QQC2.CheckBox {
+            text: qsTr("Включить заставку")
+            checked: settingsBackend.isInstalled
+            enabled: !settingsBackend.busy
+            onToggled: settingsBackend.setEnabled(checked)
+        }
+
+        // ---- Кнопки и статус ----
+        RowLayout {
+            Layout.fillWidth: true
+
+            QQC2.Label {
+                id: statusLabel
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: "#888888"
+            }
+
+            QQC2.Button {
+                text: qsTr("Сбросить")
+                onClicked: settingsBackend.resetToDefaults()
+            }
+            QQC2.Button {
+                text: qsTr("Сохранить")
+                onClicked: settingsBackend.saveSettings()
+            }
+        }
+    }
+
+    Connections {
+        target: settingsBackend
+        function onStatusMessage(message) { statusLabel.text = message }
+    }
+}

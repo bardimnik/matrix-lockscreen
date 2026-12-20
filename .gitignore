@@ -36,3 +36,4 @@ desktop.ini
 *.obj
 *.res
 *.tlog
+build/

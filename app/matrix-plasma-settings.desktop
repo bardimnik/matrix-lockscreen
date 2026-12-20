@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Matrix Settings
+Comment=Настройки заставки «матричный дождь» для Plasma
+Exec=matrix-plasma-settings
+Icon=preferences-desktop-screensaver
+Terminal=false
+Categories=Settings;Utility;

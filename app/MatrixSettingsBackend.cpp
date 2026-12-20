@@ -1,0 +1,257 @@
+#include "MatrixSettingsBackend.h"
+
+#include <QDir>
+#include <QFile>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QStandardPaths>
+#include <QTextStream>
+
+namespace {
+constexpr int kAmountMin = 1;
+constexpr int kAmountMax = 26;
+constexpr int kDensityMin = 5;
+constexpr int kDensityMax = 50;
+constexpr int kSpeedMin = 1;
+constexpr int kSpeedMax = 10;
+constexpr int kHueMin = 1;
+constexpr int kHueMax = 255;
+} // namespace
+
+MatrixSettingsBackend::MatrixSettingsBackend(QObject *parent)
+    : QObject(parent)
+    , m_settings(QStringLiteral("matrix-plasma-lockscreen"),
+                 QStringLiteral("matrix-plasma-settings"))
+{
+    // Сначала дефолты, затем сохранённые значения, затем (если сохранённых
+    // нет) импорт из установленного оверрайда.
+    m_settings.beginGroup(QStringLiteral("General"));
+    if (m_settings.contains(QStringLiteral("amount"))) {
+        m_amount = m_settings.value(QStringLiteral("amount"), m_amount).toInt();
+        m_density = m_settings.value(QStringLiteral("density"), m_density).toInt();
+        m_speed = m_settings.value(QStringLiteral("speed"), m_speed).toInt();
+        m_hue = m_settings.value(QStringLiteral("hue"), m_hue).toInt();
+        m_random = m_settings.value(QStringLiteral("random"), m_random).toBool();
+        m_smooth = m_settings.value(QStringLiteral("smooth"), m_smooth).toBool();
+    }
+    m_settings.endGroup();
+
+    refreshInstalled();
+    if (!m_settings.contains(QStringLiteral("General/amount")) && m_isInstalled) {
+        importFromOverrideConfig();
+    }
+}
+
+QString MatrixSettingsBackend::overrideLockScreenDir() const
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+        + QStringLiteral("/plasma/shells/org.kde.plasma.desktop/contents/lockscreen");
+}
+
+QString MatrixSettingsBackend::stagedScriptsDir() const
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+        + QStringLiteral("/matrix-plasma-lockscreen/scripts");
+}
+
+void MatrixSettingsBackend::refreshInstalled()
+{
+    const bool installed = QDir(overrideLockScreenDir()).exists();
+    if (installed != m_isInstalled) {
+        m_isInstalled = installed;
+        Q_EMIT installedChanged();
+    }
+}
+
+void MatrixSettingsBackend::setAmount(int value)
+{
+    value = qBound(kAmountMin, kAmountMax, value);
+    if (value != m_amount) {
+        m_amount = value;
+        Q_EMIT amountChanged();
+    }
+}
+
+void MatrixSettingsBackend::setDensity(int value)
+{
+    value = qBound(kDensityMin, kDensityMax, value);
+    if (value != m_density) {
+        m_density = value;
+        Q_EMIT densityChanged();
+    }
+}
+
+void MatrixSettingsBackend::setSpeed(int value)
+{
+    value = qBound(kSpeedMin, kSpeedMax, value);
+    if (value != m_speed) {
+        m_speed = value;
+        Q_EMIT speedChanged();
+    }
+}
+
+void MatrixSettingsBackend::setHue(int value)
+{
+    value = qBound(kHueMin, kHueMax, value);
+    if (value != m_hue) {
+        m_hue = value;
+        Q_EMIT hueChanged();
+    }
+}
+
+void MatrixSettingsBackend::setRandom(bool value)
+{
+    if (value != m_random) {
+        m_random = value;
+        Q_EMIT randomChanged();
+    }
+}
+
+void MatrixSettingsBackend::setSmooth(bool value)
+{
+    if (value != m_smooth) {
+        m_smooth = value;
+        Q_EMIT smoothChanged();
+    }
+}
+
+void MatrixSettingsBackend::persistToQSettings()
+{
+    m_settings.beginGroup(QStringLiteral("General"));
+    m_settings.setValue(QStringLiteral("amount"), m_amount);
+    m_settings.setValue(QStringLiteral("density"), m_density);
+    m_settings.setValue(QStringLiteral("speed"), m_speed);
+    m_settings.setValue(QStringLiteral("hue"), m_hue);
+    m_settings.setValue(QStringLiteral("random"), m_random);
+    m_settings.setValue(QStringLiteral("smooth"), m_smooth);
+    m_settings.endGroup();
+    m_settings.sync();
+}
+
+bool MatrixSettingsBackend::writeGeneratedConfig()
+{
+    const QString path = overrideLockScreenDir() + QStringLiteral("/MatrixConfig.qml");
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
+        Q_EMIT statusMessage(QStringLiteral("Не удалось записать %1: %2").arg(path, file.errorString()));
+        return false;
+    }
+    QTextStream out(&file);
+    out << QStringLiteral("pragma Singleton\nimport QtQuick\n\n/*\n")
+        << QStringLiteral("    MatrixConfig — сгенерировано приложением matrix-plasma-settings.\n")
+        << QStringLiteral("    Значения вступят в силу при следующей блокировке экрана.\n*/\n")
+        << QStringLiteral("QtObject {\n")
+        << QStringLiteral("    property int amount: %1       // число глифов в палитре (1-26)\n").arg(m_amount)
+        << QStringLiteral("    property int density: %1      // плотность дождя (5-50)\n").arg(m_density)
+        << QStringLiteral("    property int speed: %1        // скорость падения (1-10)\n").arg(m_speed)
+        << QStringLiteral("    property int hue: %1          // тон «дождя» (1-255)\n").arg(m_hue)
+        << QStringLiteral("    property bool random: %1   // случайные цвета\n").arg(m_random ? "true" : "false")
+        << QStringLiteral("    property bool smooth: %1    // плавная смена тона\n").arg(m_smooth ? "true" : "false")
+        << QStringLiteral("}\n");
+    return true;
+}
+
+void MatrixSettingsBackend::importFromOverrideConfig()
+{
+    QFile file(overrideLockScreenDir() + QStringLiteral("/MatrixConfig.qml"));
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return;
+    }
+    const QString text = QString::fromUtf8(file.readAll());
+    const QRegularExpression intRe(QStringLiteral(R"(property\s+int\s+(\w+):\s*(\d+))"));
+    const QRegularExpression boolRe(QStringLiteral(R"(property\s+bool\s+(\w+):\s*(true|false))"));
+    QRegularExpressionMatchIterator it = intRe.globalMatch(text);
+    while (it.hasNext()) {
+        const QRegularExpressionMatch m = it.next();
+        const QString key = m.captured(1);
+        const int value = m.captured(2).toInt();
+        if (key == QLatin1String("amount")) setAmount(value);
+        else if (key == QLatin1String("density")) setDensity(value);
+        else if (key == QLatin1String("speed")) setSpeed(value);
+        else if (key == QLatin1String("hue")) setHue(value);
+    }
+    it = boolRe.globalMatch(text);
+    while (it.hasNext()) {
+        const QRegularExpressionMatch m = it.next();
+        const bool value = m.captured(2) == QLatin1String("true");
+        if (m.captured(1) == QLatin1String("random")) setRandom(value);
+        else if (m.captured(1) == QLatin1String("smooth")) setSmooth(value);
+    }
+}
+
+void MatrixSettingsBackend::saveSettings()
+{
+    persistToQSettings();
+    if (m_isInstalled) {
+        if (!writeGeneratedConfig()) {
+            return;
+        }
+        Q_EMIT statusMessage(QStringLiteral("Сохранено. Значения вступят в силу при следующей блокировке экрана."));
+    } else {
+        Q_EMIT statusMessage(QStringLiteral("Сохранено в файле приложения. Включите заставку, чтобы применить к локскрину."));
+    }
+}
+
+void MatrixSettingsBackend::resetToDefaults()
+{
+    setAmount(26);
+    setDensity(30);
+    setSpeed(6);
+    setHue(85);
+    setRandom(false);
+    setSmooth(true);
+    Q_EMIT statusMessage(QStringLiteral("Значения по умолчанию (ещё не сохранены)."));
+}
+
+void MatrixSettingsBackend::runScript(const QString &name, bool enable)
+{
+    const QString path = stagedScriptsDir() + QStringLiteral("/") + name;
+    if (!QFile::exists(path)) {
+        Q_EMIT statusMessage(QStringLiteral("Скрипт не найден: %1. Установите приложение через scripts/install-app.sh.").arg(path));
+        return;
+    }
+    m_busy = true;
+    Q_EMIT busyChanged();
+
+    auto *process = new QProcess(this);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    connect(process, &QProcess::finished, this, [this, process, enable](int exitCode) {
+        const QString output = QString::fromUtf8(process->readAllStandardOutput()).trimmed();
+        process->deleteLater();
+        m_busy = false;
+        Q_EMIT busyChanged();
+        refreshInstalled();
+        if (exitCode == 0) {
+            if (enable) {
+                // Применяем текущие значения области редактирования.
+                persistToQSettings();
+                if (!writeGeneratedConfig()) {
+                    return;
+                }
+                Q_EMIT statusMessage(QStringLiteral("Заставка включена. Значения перенесены в оверрайд."));
+            } else {
+                Q_EMIT statusMessage(QStringLiteral("Заставка выключена. Настройки сохранены в файле приложения."));
+            }
+            if (!output.isEmpty()) {
+                Q_EMIT statusMessage(output);
+            }
+        } else {
+            Q_EMIT statusMessage(QStringLiteral("Скрипт завершился с ошибкой (%1). %2").arg(exitCode).arg(output));
+        }
+    });
+    connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
+        process->deleteLater();
+        m_busy = false;
+        Q_EMIT busyChanged();
+        Q_EMIT statusMessage(QStringLiteral("Не удалось запустить скрипт (%1).").arg(static_cast<int>(error)));
+    });
+    process->start(QStringLiteral("/bin/bash"), {path});
+}
+
+void MatrixSettingsBackend::setEnabled(bool enabled)
+{
+    if (enabled == m_isInstalled) {
+        return;
+    }
+    runScript(enabled ? QStringLiteral("install.sh") : QStringLiteral("uninstall.sh"), enabled);
+}
