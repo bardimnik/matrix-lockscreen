@@ -32,4 +32,9 @@ target_link_libraries(matrix-plasma-settings PRIVATE
 )
 
 install(TARGETS matrix-plasma-settings DESTINATION bin)
-install(FILES matrix-plasma-settings.desktop DESTINATION share/applications)
+
+# Абсолютный путь в Exec: ~/.local/bin не гарантирован в PATH сессии Plasma.
+configure_file(matrix-plasma-settings.desktop.in
+    matrix-plasma-settings.desktop @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/matrix-plasma-settings.desktop
+    DESTINATION share/applications)
