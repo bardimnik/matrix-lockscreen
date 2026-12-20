@@ -24,7 +24,10 @@ MatrixSettingsBackend::MatrixSettingsBackend(QObject *parent)
                  QStringLiteral("matrix-settings"))
 {
     // Сначала дефолты, затем сохранённые значения, затем (если сохранённых
-    // нет) импорт из установленного оверрайда.
+    // нет) миграция из старого конфига после переименования проекта,
+    // затем (если и того нет) импорт из установленного оверрайда.
+    if (!m_settings.contains(QStringLiteral("General/amount")))
+        migrateLegacySettings();
     m_settings.beginGroup(QStringLiteral("General"));
     if (m_settings.contains(QStringLiteral("amount"))) {
         m_amount = m_settings.value(QStringLiteral("amount"), m_amount).toInt();
@@ -177,6 +180,29 @@ void MatrixSettingsBackend::importFromOverrideConfig()
         if (m.captured(1) == QLatin1String("random")) setRandom(value);
         else if (m.captured(1) == QLatin1String("smooth")) setSmooth(value);
     }
+}
+
+bool MatrixSettingsBackend::migrateLegacySettings()
+{
+    // Старый конфиг (до переименования проекта): organization
+    // matrix-plasma-lockscreen, app matrix-plasma-settings. Значения
+    // копируются только в новый QSettings — оверрайд не трогаем.
+    QSettings legacy(QStringLiteral("matrix-plasma-lockscreen"),
+                     QStringLiteral("matrix-plasma-settings"));
+    legacy.beginGroup(QStringLiteral("General"));
+    if (!legacy.contains(QStringLiteral("amount"))) {
+        legacy.endGroup();
+        return false;
+    }
+    setAmount(legacy.value(QStringLiteral("amount"), 26).toInt());
+    setDensity(legacy.value(QStringLiteral("density"), 30).toInt());
+    setSpeed(legacy.value(QStringLiteral("speed"), 6).toInt());
+    setHue(legacy.value(QStringLiteral("hue"), 85).toInt());
+    setRandom(legacy.value(QStringLiteral("random"), false).toBool());
+    setSmooth(legacy.value(QStringLiteral("smooth"), true).toBool());
+    legacy.endGroup();
+    persistToQSettings();
+    return true;
 }
 
 void MatrixSettingsBackend::saveSettings()

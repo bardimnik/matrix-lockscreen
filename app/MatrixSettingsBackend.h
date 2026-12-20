@@ -64,6 +64,7 @@ private:
     void persistToQSettings();
     bool writeGeneratedConfig();
     void importFromOverrideConfig();
+    bool migrateLegacySettings();
     void runScript(const QString &name, bool enable);
 
     QSettings m_settings;
