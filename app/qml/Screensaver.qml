@@ -40,6 +40,12 @@ Window {
         }
     }
 
-    Keys.onPressed: Qt.quit()
-    Component.onCompleted: root.forceActiveFocus()
+    // Keys и forceActiveFocus применимы только к Item, а не к Window:
+    // отдельный фокусируемый элемент перехватывает клавиши.
+    Item {
+        anchors.fill: parent
+        focus: true
+        Keys.onPressed: Qt.quit()
+        Component.onCompleted: forceActiveFocus()
+    }
 }
