@@ -3,12 +3,17 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuickStyle>
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("matrix-settings"));
     app.setOrganizationName(QStringLiteral("matrix-lockscreen"));
+    // Стиль контролов: Material. Тема окна переключается свойством
+    // Material.theme в Main.qml; Fusion палитру приложения игнорирует,
+    // поэтому он не годится для светлой темы.
+    QQuickStyle::setStyle(QStringLiteral("Material"));
 
     MatrixSettingsBackend backend;
     QQmlApplicationEngine engine;

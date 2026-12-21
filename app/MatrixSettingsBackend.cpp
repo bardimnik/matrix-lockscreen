@@ -3,9 +3,11 @@
 #include <QDir>
 #include <QFile>
 #include <QFontDatabase>
+#include <QGuiApplication>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QStyleHints>
 #include <QTextStream>
 
 namespace {
@@ -47,7 +49,17 @@ MatrixSettingsBackend::MatrixSettingsBackend(QObject *parent, bool readOnly)
     m_fontFamily = savedFont.isEmpty() ? QStringLiteral("monospace") : savedFont;
     m_fontSize = qBound(kFontSizeMin, kFontSizeMax, m_settings.value(QStringLiteral("fontSize"), m_fontSize).toInt());
     m_cyrillic = m_settings.value(QStringLiteral("cyrillic"), m_cyrillic).toBool();
+    // Тема читается внутри группы, как остальные ключи: старый конфиг
+    // без ключа получает "system".
+    setTheme(m_settings.value(QStringLiteral("theme"), m_theme).toString());
     m_settings.endGroup();
+    if (!readOnly) {
+        // «Как в системе»: следить за системной схемой (KDE при автопереключении
+        // переписывает kdeglobals; Qt поднимает colorSchemeChanged).
+        connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged,
+                this, [this](Qt::ColorScheme) { applyTheme(); });
+    }
+    applyTheme();
 
     refreshInstalled();
     if (!readOnly && !m_settings.contains(QStringLiteral("General/amount")) && m_isInstalled) {
@@ -65,6 +77,46 @@ QString MatrixSettingsBackend::stagedScriptsDir() const
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
         + QStringLiteral("/matrix-lockscreen/scripts");
+}
+
+void MatrixSettingsBackend::setTheme(const QString &value)
+{
+    QString t = value.trimmed().toLower();
+    if (t != QLatin1String("light") && t != QLatin1String("dark"))
+        t = QStringLiteral("system");
+    if (t != m_theme) {
+        m_theme = t;
+        applyTheme();
+        Q_EMIT themeChanged();
+    }
+}
+
+// Переключает схему приложения (только окно настроек, не заставка).
+// Тёмность считает C++ (effectiveDark), а перекраску контролов делает
+// стиль Material по свойству theme (см. Main.qml): Fusion на этой
+// платформе не следует за палитрой приложения.
+void MatrixSettingsBackend::applyTheme()
+{
+    QStyleHints *hints = QGuiApplication::styleHints();
+    if (m_theme == QLatin1String("light"))
+        hints->setColorScheme(Qt::ColorScheme::Light);
+    else if (m_theme == QLatin1String("dark"))
+        hints->setColorScheme(Qt::ColorScheme::Dark);
+    else
+        hints->unsetColorScheme();
+
+    bool dark;
+    if (m_theme == QLatin1String("light"))
+        dark = false;
+    else if (m_theme == QLatin1String("dark"))
+        dark = true;
+    else
+        dark = (hints->colorScheme() == Qt::ColorScheme::Dark);
+
+    if (dark != m_effectiveDark) {
+        m_effectiveDark = dark;
+        Q_EMIT effectiveDarkChanged();
+    }
 }
 
 void MatrixSettingsBackend::refreshInstalled()
@@ -184,6 +236,7 @@ void MatrixSettingsBackend::persistToQSettings()
     m_settings.setValue(QStringLiteral("fontFamily"), m_fontFamily);
     m_settings.setValue(QStringLiteral("fontSize"), m_fontSize);
     m_settings.setValue(QStringLiteral("cyrillic"), m_cyrillic);
+    m_settings.setValue(QStringLiteral("theme"), m_theme);
     m_settings.endGroup();
     m_settings.sync();
 }
@@ -305,6 +358,7 @@ void MatrixSettingsBackend::resetToDefaults()
     setFontFamily(QStringLiteral("monospace"));
     setFontSize(12);
     setCyrillic(false);
+    setTheme(QStringLiteral("system"));
     Q_EMIT statusMessage(QStringLiteral("Значения по умолчанию (ещё не сохранены)."));
 }
 

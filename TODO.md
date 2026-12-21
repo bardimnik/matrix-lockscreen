@@ -14,3 +14,4 @@
 - [x] 10. Переименование в matrix-lockscreen + полноэкранная заставка matrix-screensaver (план docs/superpowers/plans/2026-12-20-matrix-lockscreen-rename-screensaver.md); ручной тест заставки под Wayland — на пользователе
 - [x] 11. Шрифт, размер и кириллица (коммит bc8e2f3): fontFamily, fontSize 8-32, cyrillic; предпросмотр растягивается; install.sh сохраняет конфиг и проверяет патч
 - [ ] 12. Ручная проверка выхода из matrix-screensaver по клавише под Wayland
+- [x] 13. Тема окна настроек: светлая/тёмная/как в системе (коммит см. ниже); стиль контролов — Material, тема через Material.theme

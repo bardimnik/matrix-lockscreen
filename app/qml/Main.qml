@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Controls.Material
 import QtQuick.Layouts
 import MatrixSettings
 
@@ -15,7 +16,9 @@ Window {
     minimumHeight: 480
     title: qsTr("Matrix Settings")
     visible: true
-    color: "#101010"
+    Material.theme: settingsBackend.effectiveDark ? Material.Dark : Material.Light
+    Material.accent: "#3dade9"
+    color: settingsBackend.effectiveDark ? "#101010" : "#f0f0f0"
 
     ColumnLayout {
         anchors.fill: parent
@@ -109,6 +112,23 @@ Window {
                 onValueChanged: settingsBackend.fontSize = value
             }
             QQC2.Label { text: settingsBackend.fontSize; Layout.preferredWidth: 30 }
+
+            QQC2.Label { text: qsTr("Тема:") }
+            QQC2.ComboBox {
+                id: themeCombo
+                Layout.fillWidth: true
+                // Как у комбобокса шрифта: без привязки currentIndex.
+                model: [qsTr("Как в системе"), qsTr("Светлая"), qsTr("Тёмная")]
+                onActivated: (index) => {
+                    const themes = ["system", "light", "dark"]
+                    settingsBackend.theme = themes[index]
+                }
+                Component.onCompleted: {
+                    const themes = ["system", "light", "dark"]
+                    currentIndex = Math.max(0, themes.indexOf(settingsBackend.theme))
+                }
+            }
+            QQC2.Label { text: ""; Layout.preferredWidth: 30 }
         }
 
         QQC2.CheckBox {
@@ -145,7 +165,7 @@ Window {
                 id: statusLabel
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                color: "#888888"
+                color: settingsBackend.effectiveDark ? "#888888" : "#666666"
             }
 
             QQC2.Button {
@@ -167,6 +187,13 @@ Window {
             const idx = fontCombo.model.indexOf(settingsBackend.fontFamily)
             if (idx >= 0 && fontCombo.currentIndex !== idx)
                 fontCombo.currentIndex = idx
+        }
+        // Внешняя смена темы («Сбросить») — вернуть комбобокс к значению.
+        function onThemeChanged() {
+            const themes = ["system", "light", "dark"]
+            const idx = themes.indexOf(settingsBackend.theme)
+            if (idx >= 0 && themeCombo.currentIndex !== idx)
+                themeCombo.currentIndex = idx
         }
     }
 }

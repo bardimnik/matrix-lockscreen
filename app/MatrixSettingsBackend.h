@@ -6,8 +6,8 @@
 
 // Бэкенд приложения настроек «матричного дождя».
 //
-// Свойства amount/density/speed/hue/random/smooth, fontFamily, fontSize
-// и cyrillic — область редактирования:
+// Свойства amount/density/speed/hue/random/smooth, fontFamily, fontSize,
+// cyrillic и theme — область редактирования:
 // QML связывает с ними слайдеры и предпросмотр напрямую. В QSettings они
 // пишутся только при «Сохранить» или при включении заставки. Если оверрайд
 // установлен, значения дополнительно материализуются в MatrixConfig.qml
@@ -24,6 +24,11 @@ class MatrixSettingsBackend : public QObject
     Q_PROPERTY(QString fontFamily READ fontFamily WRITE setFontFamily NOTIFY fontFamilyChanged)
     Q_PROPERTY(int fontSize READ fontSize WRITE setFontSize NOTIFY fontSizeChanged)
     Q_PROPERTY(bool cyrillic READ cyrillic WRITE setCyrillic NOTIFY cyrillicChanged)
+    // Тема окна настроек: "system" (по умолчанию), "light" или "dark".
+    // Только хром приложения; в MatrixConfig.qml не попадает.
+    Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged)
+    // Итоговая тёмность: для "system" — система, иначе выбор пользователя.
+    Q_PROPERTY(bool effectiveDark READ effectiveDark NOTIFY effectiveDarkChanged)
     Q_PROPERTY(bool isInstalled READ isInstalled NOTIFY installedChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
 
@@ -41,6 +46,8 @@ public:
     QString fontFamily() const { return m_fontFamily; }
     int fontSize() const { return m_fontSize; }
     bool cyrillic() const { return m_cyrillic; }
+    QString theme() const { return m_theme; }
+    bool effectiveDark() const { return m_effectiveDark; }
     bool isInstalled() const { return m_isInstalled; }
     bool busy() const { return m_busy; }
 
@@ -53,6 +60,7 @@ public:
     void setFontFamily(const QString &value);
     void setFontSize(int value);
     void setCyrillic(bool value);
+    void setTheme(const QString &value);
 
     // Моноширинные семейства шрифтов системы (QFontDatabase, fixed pitch),
     // плюс общее «monospace» первым. Для выпадающего списка в Main.qml.
@@ -72,6 +80,8 @@ Q_SIGNALS:
     void fontFamilyChanged();
     void fontSizeChanged();
     void cyrillicChanged();
+    void themeChanged();
+    void effectiveDarkChanged();
     void installedChanged();
     void busyChanged();
     void statusMessage(const QString &message);
@@ -85,6 +95,7 @@ private:
     void importFromOverrideConfig();
     bool migrateLegacySettings();
     void runScript(const QString &name, bool enable);
+    void applyTheme();
 
     QSettings m_settings;
     int m_amount = 26;
@@ -96,6 +107,8 @@ private:
     QString m_fontFamily = QStringLiteral("monospace");
     int m_fontSize = 12;
     bool m_cyrillic = false;
+    QString m_theme = QStringLiteral("system");
+    bool m_effectiveDark = true;
     bool m_isInstalled = false;
     bool m_busy = false;
 };
