@@ -61,16 +61,21 @@ MatrixSettingsBackend::MatrixSettingsBackend(QObject *parent, bool readOnly)
     m_fontSize = qBound(kFontSizeMin, kFontSizeMax, m_settings.value(QStringLiteral("fontSize"), m_fontSize).toInt());
     m_cyrillic = m_settings.value(QStringLiteral("cyrillic"), m_cyrillic).toBool();
     // Тема читается внутри группы, как остальные ключи: старый конфиг
-    // без ключа получает "system".
-    setTheme(m_settings.value(QStringLiteral("theme"), m_theme).toString());
-    m_settings.endGroup();
+    // без ключа получает "system". Только для окна настроек: заставка
+    // (readOnly) темами не управляется.
     if (!readOnly) {
+        setTheme(m_settings.value(QStringLiteral("theme"), m_theme).toString());
         // «Как в системе»: следить за системной схемой (KDE при автопереключении
         // переписывает kdeglobals; Qt поднимает colorSchemeChanged).
         connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged,
                 this, [this](Qt::ColorScheme) { applyTheme(); });
     }
-    applyTheme();
+    m_settings.endGroup();
+    // Старый конфиг мог сохранить amount для более длинной палитры
+    // (например, при включённой кириллице) — зажимаем под активную.
+    m_amount = qBound(kAmountMin, maxGlyphAmount(), m_amount);
+    if (!readOnly)
+        applyTheme();
 
     refreshInstalled();
     if (!readOnly && !m_settings.contains(QStringLiteral("General/amount")) && m_isInstalled) {

@@ -20,6 +20,9 @@ Window {
     Material.accent: "#3dade9"
     color: settingsBackend.effectiveDark ? "#101010" : "#f0f0f0"
 
+    // Ключи темы в порядке комбобокса: индекс == положение в массиве.
+    readonly property var themeKeys: ["system", "light", "dark"]
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 16
@@ -119,13 +122,9 @@ Window {
                 Layout.fillWidth: true
                 // Как у комбобокса шрифта: без привязки currentIndex.
                 model: [qsTr("Как в системе"), qsTr("Светлая"), qsTr("Тёмная")]
-                onActivated: (index) => {
-                    const themes = ["system", "light", "dark"]
-                    settingsBackend.theme = themes[index]
-                }
+                onActivated: (index) => { settingsBackend.theme = root.themeKeys[index] }
                 Component.onCompleted: {
-                    const themes = ["system", "light", "dark"]
-                    currentIndex = Math.max(0, themes.indexOf(settingsBackend.theme))
+                    currentIndex = Math.max(0, root.themeKeys.indexOf(settingsBackend.theme))
                 }
             }
             QQC2.Label { text: ""; Layout.preferredWidth: 30 }
@@ -190,8 +189,7 @@ Window {
         }
         // Внешняя смена темы («Сбросить») — вернуть комбобокс к значению.
         function onThemeChanged() {
-            const themes = ["system", "light", "dark"]
-            const idx = themes.indexOf(settingsBackend.theme)
+            const idx = root.themeKeys.indexOf(settingsBackend.theme)
             if (idx >= 0 && themeCombo.currentIndex !== idx)
                 themeCombo.currentIndex = idx
         }
