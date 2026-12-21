@@ -12,7 +12,6 @@
 
 namespace {
 constexpr int kAmountMin = 1;
-constexpr int kAmountMax = 26;
 constexpr int kDensityMin = 5;
 constexpr int kDensityMax = 50;
 constexpr int kSpeedMin = 1;
@@ -21,7 +20,19 @@ constexpr int kHueMin = 1;
 constexpr int kHueMax = 255;
 constexpr int kFontSizeMin = 8;
 constexpr int kFontSizeMax = 32;
+
+// Длины палитр глифов. Держать в синхроне со строками latinGlyphs/
+// cyrillicGlyphs в MatrixRain.qml: латиница 26+26+10=62, кириллица
+// 33+33+10=76, плюс общий набор спецсимволов kSymbolGlyphCount.
+constexpr int kLatinGlyphCount = 62;
+constexpr int kCyrillicGlyphCount = 76;
+constexpr int kSymbolGlyphCount = 28;
 } // namespace
+
+int MatrixSettingsBackend::maxGlyphAmount() const
+{
+    return (m_cyrillic ? kCyrillicGlyphCount : kLatinGlyphCount) + kSymbolGlyphCount;
+}
 
 MatrixSettingsBackend::MatrixSettingsBackend(QObject *parent, bool readOnly)
     : QObject(parent)
@@ -130,7 +141,7 @@ void MatrixSettingsBackend::refreshInstalled()
 
 void MatrixSettingsBackend::setAmount(int value)
 {
-    value = qBound(kAmountMin, kAmountMax, value);
+    value = qBound(kAmountMin, maxGlyphAmount(), value);
     if (value != m_amount) {
         m_amount = value;
         Q_EMIT amountChanged();
@@ -204,6 +215,14 @@ void MatrixSettingsBackend::setCyrillic(bool value)
     if (value != m_cyrillic) {
         m_cyrillic = value;
         Q_EMIT cyrillicChanged();
+        Q_EMIT maxGlyphAmountChanged();
+        // При выключенной кириллице палитра короче: amount должен
+        // остаться в диапазоне активной палитры.
+        const int clamped = qBound(kAmountMin, maxGlyphAmount(), m_amount);
+        if (clamped != m_amount) {
+            m_amount = clamped;
+            Q_EMIT amountChanged();
+        }
     }
 }
 
@@ -254,7 +273,7 @@ bool MatrixSettingsBackend::writeGeneratedConfig()
         << QStringLiteral("    MatrixConfig — сгенерировано приложением matrix-settings.\n")
         << QStringLiteral("    Значения вступят в силу при следующей блокировке экрана.\n*/\n")
         << QStringLiteral("QtObject {\n")
-        << QStringLiteral("    property int amount: %1       // число глифов в палитре (1-26)\n").arg(m_amount)
+        << QStringLiteral("    property int amount: %1       // число глифов в палитре (максимум %2)\n").arg(m_amount).arg(maxGlyphAmount())
         << QStringLiteral("    property int density: %1      // плотность дождя (5-50)\n").arg(m_density)
         << QStringLiteral("    property int speed: %1        // скорость падения (1-10)\n").arg(m_speed)
         << QStringLiteral("    property int hue: %1          // тон «дождя» (1-255)\n").arg(m_hue)

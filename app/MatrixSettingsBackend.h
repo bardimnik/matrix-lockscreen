@@ -29,6 +29,10 @@ class MatrixSettingsBackend : public QObject
     Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged)
     // Итоговая тёмность: для "system" — система, иначе выбор пользователя.
     Q_PROPERTY(bool effectiveDark READ effectiveDark NOTIFY effectiveDarkChanged)
+    // Максимум настройки «Глифы»: длина активной палитры глифов
+    // (латиница короче кириллицы). Держать в синхроне с палитрами
+    // в MatrixRain.qml.
+    Q_PROPERTY(int maxGlyphAmount READ maxGlyphAmount NOTIFY maxGlyphAmountChanged)
     Q_PROPERTY(bool isInstalled READ isInstalled NOTIFY installedChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
 
@@ -48,6 +52,7 @@ public:
     bool cyrillic() const { return m_cyrillic; }
     QString theme() const { return m_theme; }
     bool effectiveDark() const { return m_effectiveDark; }
+    int maxGlyphAmount() const;
     bool isInstalled() const { return m_isInstalled; }
     bool busy() const { return m_busy; }
 
@@ -82,6 +87,7 @@ Q_SIGNALS:
     void cyrillicChanged();
     void themeChanged();
     void effectiveDarkChanged();
+    void maxGlyphAmountChanged();
     void installedChanged();
     void busyChanged();
     void statusMessage(const QString &message);

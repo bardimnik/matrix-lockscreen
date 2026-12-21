@@ -35,7 +35,7 @@ Item {
     id: root
 
     // ---- Настройки (источник — синглтон MatrixConfig из qmldir) ----
-    property int amount: MatrixConfig.amount      // глифов в палитре, 1-26 (AMOUNT_MIN/MAX)
+    property int amount: MatrixConfig.amount      // глифов в палитре, 1-(длина активной палитры)
     property int density: MatrixConfig.density    // плотность дождя, 5-50 (DENSITY_MIN/MAX)
     property int speed: MatrixConfig.speed        // скорость падения, 1-10 (SPEED_MIN/MAX)
     property int hue: MatrixConfig.hue            // тон, 1-255 (HUE_MIN/MAX)
@@ -65,8 +65,11 @@ Item {
     // первые `amount` глифов спрайта; здесь первые `amount` символов строки.
     // Кириллическая палитра — расширение: нужны шрифт с кириллицей и
     // включённый флаг cyrillic (например, DejaVu Sans Mono, Hack).
-    readonly property string latinGlyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-    readonly property string cyrillicGlyphs: "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789"
+    // Спецсимволы одинаковы в обеих палитрах; их количество (kSymbolGlyphCount)
+    // дублируется в MatrixSettingsBackend.cpp — держать в синхроне.
+    readonly property string glyphSymbols: "!@#$%^&*()-_=+[]{};:,.<>?/|~"
+    readonly property string latinGlyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" + glyphSymbols
+    readonly property string cyrillicGlyphs: "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789" + glyphSymbols
     readonly property string glyphs: cyrillic ? cyrillicGlyphs : latinGlyphs
 
     // ---- Состояние ----

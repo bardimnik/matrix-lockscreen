@@ -51,10 +51,10 @@ Window {
             Layout.fillWidth: true
             columns: 3
 
-            QQC2.Label { text: qsTr("Глифы (1-26):") }
+            QQC2.Label { text: qsTr("Глифы (1-%1):").arg(settingsBackend.maxGlyphAmount) }
             QQC2.Slider {
                 Layout.fillWidth: true
-                from: 1; to: 26; stepSize: 1
+                from: 1; to: settingsBackend.maxGlyphAmount; stepSize: 1
                 value: settingsBackend.amount
                 onValueChanged: settingsBackend.amount = value
             }
